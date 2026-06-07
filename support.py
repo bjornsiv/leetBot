@@ -1,6 +1,7 @@
 import csv
 from datetime import datetime
 from statistics import mean
+import discord
 
 
 def getSteamId(arg):

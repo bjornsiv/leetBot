@@ -51,7 +51,7 @@ async def get_latest_matches(ctx, user_id: str):
             newUserId = getSteamId(user_id)
             print(f'New user ID: {newUserId}')
 
-            url = f"{LEETIFY_API_URL}/profile/matches?steam64_id={newUserId}{user_id}"
+            url = f"{LEETIFY_API_URL}/profile/matches?steam64_id={newUserId}"
             async with session.get(url) as response:
                 if response.status == 200:
                     data = await response.json()
