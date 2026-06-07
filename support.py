@@ -1,20 +1,40 @@
 import csv
+import re
 from datetime import datetime
 from statistics import mean
 import discord
 
 
 def getSteamId(arg):
-    newArg = arg.lower()
+    if not arg:
+        return arg
+
+    text = arg.strip()
+
+    # Handle Steam Community profile URLs and plain Steam64 IDs directly
+    profile_match = re.search(r"steamcommunity\.com/(profiles|id)/([^/?]+)", text, re.IGNORECASE)
+    if profile_match:
+        identifier = profile_match.group(2)
+        if identifier.isdigit():
+            return identifier
+        text = identifier.lower()
+
+    if text.isdigit() and len(text) >= 16:
+        return text
+
+    newArg = text.lower()
     idMatch = False
-    with open('players.csv', newline='') as csvfile:
-        csvreader = csv.reader(csvfile)
-        for row in csvreader:
-            if(row[0].lower() == newArg):
-                idMatch = True
-                return row[1]
-        if not idMatch:
-            return newArg
+    try:
+        with open('players.csv', newline='') as csvfile:
+            csvreader = csv.reader(csvfile)
+            for row in csvreader:
+                if row and row[0].lower() == newArg:
+                    idMatch = True
+                    return row[1]
+    except FileNotFoundError:
+        pass
+
+    return newArg
         
 
 
