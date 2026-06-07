@@ -9,7 +9,8 @@ Built for small groups of friends who want quick access to CS2 performance metri
 * 🎮 Fetch player data from Leetify
 * 📊 Display player statistics in Discord embeds
 * 🏆 View recent match history
-* 🤖 Discord slash command support
+* 🔎 Detailed latest match view (per-player stats)
+* ✅ Custom `?help` using Discord's built-in help command (embed output)
 
 ## Example Commands
 
@@ -45,6 +46,14 @@ Displays:
 * Leetify rating
 * Match date
 
+### Latest Match (detailed)
+
+```text
+?latestmatch <player_name>
+```
+
+Displays a detailed per-player breakdown for the latest match, including K/D/A, KD, score, rating, accuracy, reaction time, damage, DPR, rounds survived, and MVPs. This command uses the Leetify v2 matches endpoint and requires a valid `LEETIFY_API_KEY`.
+
 ## Example Embed
 
 ```text
@@ -68,7 +77,7 @@ Recent Matches:
 
 * Python 3.10+
 * Discord Bot Token
-* Leetify API Key
+* Leetify API Key (required for `?latestmatch` and to avoid rate limits)
 
 ## Installation
 
@@ -99,6 +108,13 @@ LEETIFY_API_KEY=your_leetify_api_key
 ```bash
 python main.py
 ```
+
+## Commands (summary)
+
+- `?player <name|steam64_id>` — Fetch player profile and stats.
+- `?matches <name|steam64_id>` — Show recent match history (summary).
+- `?latestmatch <name|steam64_id>` — Show full latest match details (per-player).
+- `?help` — Show available commands (use `?help <command>` for details).
 
 ## Project Structure
 

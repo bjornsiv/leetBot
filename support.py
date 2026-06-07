@@ -173,3 +173,124 @@ def create_match_history_embed(matches: list) -> discord.Embed:
         embed.set_footer(text=f"Latest match: {newest}")
 
     return embed
+
+def find_match_id(match: dict):
+    for key in ("id", "game_id", "match_id", "_id", "gameId", "matchId", "game_uuid", "uuid"):
+        value = match.get(key)
+        if value:
+            return str(value)
+    return None
+
+
+def create_latest_match_embed(match: dict) -> discord.Embed:
+    map_name = match.get("map_name") or match.get("map") or "Unknown map"
+    finished_at = match.get("finished_at") or match.get("ended_at") or match.get("date")
+    duration = match.get("duration") or match.get("match_duration") or match.get("game_duration")
+    team_scores = match.get("team_scores", [])
+
+    description_lines = []
+    if team_scores and len(team_scores) >= 2:
+        score_a = team_scores[0].get("score")
+        score_b = team_scores[1].get("score")
+        if score_a is not None and score_b is not None:
+            description_lines.append(f"Score: **{score_a}-{score_b}**")
+
+    if duration:
+        description_lines.append(f"Duration: **{duration}**")
+    if finished_at:
+        description_lines.append(f"Finished: **{finished_at}**")
+
+    match_id = find_match_id(match)
+    if match_id:
+        description_lines.append(f"Match ID: `{match_id}`")
+
+    embed = discord.Embed(
+        title=f"🎯 Latest Match on {map_name}",
+        description="\n".join(description_lines) if description_lines else None,
+        color=discord.Color.blue(),
+        timestamp=datetime.utcnow()
+    )
+
+    stats_list = match.get("stats") or match.get("players") or []
+    if stats_list and isinstance(stats_list, list):
+        score_by_team = {team.get("team_number"): team.get("score") for team in team_scores if team.get("team_number") is not None}
+        teams = {}
+        for player in stats_list:
+            team_key = player.get("initial_team_number") or player.get("team_number") or player.get("team") or player.get("team_id")
+            if team_key is None:
+                team_key = 0
+            teams.setdefault(team_key, []).append(player)
+
+        for team_number in sorted(teams.keys()):
+            team_score = score_by_team.get(team_number)
+            team_label = f"Team {team_number}"
+            if team_score is not None:
+                team_label += f" — {team_score}"
+
+            embed.add_field(name=team_label, value="\u200b", inline=False)
+
+            for player in sorted(teams[team_number], key=lambda p: p.get("total_kills", 0), reverse=True):
+                name = player.get("name") or player.get("display_name") or player.get("steam64_id") or "Unknown"
+                kills = player.get("total_kills") or player.get("kills") or 0
+                deaths = player.get("total_deaths") or player.get("deaths") or 0
+                assists = player.get("total_assists") or player.get("assists") or 0
+                kd = player.get("kd_ratio")
+                rating = player.get("leetify_rating")
+                score = player.get("score")
+                total_damage = player.get("total_damage")
+                rounds_survived = player.get("rounds_survived")
+                rounds_count = player.get("rounds_count")
+                accuracy = player.get("accuracy")
+                spray_accuracy = player.get("spray_accuracy")
+                reaction = player.get("reaction_time")
+                mvps = player.get("mvps")
+                dpr = player.get("dpr")
+
+                lines = []
+                primary = []
+                if kills is not None and deaths is not None:
+                    primary.append(f"K/D/A {kills}/{deaths}/{assists}")
+                if kd is not None:
+                    primary.append(f"KD {kd:.2f}")
+                if score is not None:
+                    primary.append(f"Score {score}")
+                if rating is not None:
+                    primary.append(f"Rating {rating:+.3f}")
+                if primary:
+                    lines.append(" • ".join(primary))
+
+                secondary = []
+                if accuracy is not None:
+                    secondary.append(f"Acc {accuracy * 100:.1f}%")
+                if spray_accuracy is not None:
+                    secondary.append(f"Spray {spray_accuracy * 100:.1f}%")
+                if reaction is not None:
+                    secondary.append(f"R {reaction:.3f}s")
+                if mvps is not None:
+                    secondary.append(f"MVPs {mvps}")
+                if secondary:
+                    lines.append(" • ".join(secondary))
+
+                tertiary = []
+                if total_damage is not None:
+                    tertiary.append(f"Dmg {total_damage}")
+                if dpr is not None:
+                    tertiary.append(f"DPR {dpr:.2f}")
+                if rounds_survived is not None and rounds_count is not None:
+                    tertiary.append(f"Rounds {rounds_survived}/{rounds_count}")
+                if tertiary:
+                    lines.append(" • ".join(tertiary))
+
+                embed.add_field(
+                    name=name,
+                    value="\n".join(lines) if lines else "No stats available",
+                    inline=True
+                )
+    else:
+        embed.add_field(
+            name="Players",
+            value="No player data available",
+            inline=False
+        )
+
+    return embed
