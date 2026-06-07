@@ -18,7 +18,7 @@ Built for small groups of friends who want quick access to CS2 performance metri
 ### Player Profile
 
 ```text
-/profile <steam_id>
+?player <player_name>
 ```
 
 Displays:
@@ -33,7 +33,7 @@ Displays:
 ### Match History
 
 ```text
-/matches <steam_id>
+?player <player_name>
 ```
 
 Displays:
@@ -106,39 +106,11 @@ python main.py
 project/
 │
 ├── main.py
-├── config.py
-├── services/
-│   └── leetify_api.py
-│
-├── embeds/
-│   ├── profile_embed.py
-│   └── match_embed.py
-│
-├── commands/
-│   ├── profile.py
-│   └── matches.py
-│
-└── utils/
-    └── helpers.py
+├── support.py
+├── players.csv/
+├── README.md
+└── .gitignore.csv/
 ```
-
-## Technologies
-
-* Python
-* discord.py
-* Leetify API
-* AsyncIO
-* Requests / aiohttp
-
-## Future Improvements
-
-* Player comparison commands
-* Match trend analysis
-* Rank progression tracking
-* Scheduled daily/weekly reports
-* Database storage
-* Leaderboards
-* Faceit integration
 
 ## Disclaimer
 
