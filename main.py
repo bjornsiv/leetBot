@@ -68,13 +68,13 @@ async def on_ready():
 
 
 
-@bot.command(name='player', help='Fetch player stats from Leetify. Usage: ?player <player_name|steam64_id>\nExample: ?player sivert')
+@bot.command(name='player', help='Fetch player stats from Leetify. Usage: ?player <player_name|steam64_id|steam_profile_url>\nExample: ?player https://steamcommunity.com/id/Looxboi/')
 async def get_leetify_stats(ctx, user_id: str):
-    """Fetch player stats from Leetify API"""   
+    """Fetch player stats from Leetify API"""
     async with aiohttp.ClientSession() as session:
         try:
             print(f'Fetching stats for user_id: {user_id}')
-            newUserId = getSteamId(user_id)
+            newUserId = await getSteamId(user_id, session)
             print(f'New user ID: {newUserId}')
 
             url = f"{LEETIFY_API_URL}/profile?steam64_id={newUserId}"
@@ -90,13 +90,13 @@ async def get_leetify_stats(ctx, user_id: str):
         except Exception as e:
             await ctx.send(f"Error: {str(e)}")
 
-@bot.command(name='matches', help='Get latest matches for a player. Usage: ?matches <player_name|steam64_id>\nShows a brief match history.')
+@bot.command(name='matches', help='Get latest matches for a player. Usage: ?matches <player_name|steam64_id|steam_profile_url>\nShows a brief match history.')
 async def get_latest_matches(ctx, user_id: str):
     """Fetch latest matches from Leetify API"""
     async with aiohttp.ClientSession() as session:
         try:
             print(f'Fetching stats for user_id: {user_id}')
-            newUserId = getSteamId(user_id)
+            newUserId = await getSteamId(user_id, session)
             print(f'New user ID: {newUserId}')
 
             url = f"{LEETIFY_API_URL}/profile/matches?steam64_id={newUserId}"
@@ -112,13 +112,13 @@ async def get_latest_matches(ctx, user_id: str):
             await ctx.send(f"Error: {str(e)}")
 
 
-@bot.command(name='latestmatch', help='Show detailed info for the latest match (all players). Usage: ?latestmatch <player_name|steam64_id>\nRequires LEETIFY_API_KEY set in .env')
+@bot.command(name='latestmatch', help='Show detailed info for the latest match (all players). Usage: ?latestmatch <player_name|steam64_id|steam_profile_url>\nRequires LEETIFY_API_KEY set in .env')
 async def get_latest_match(ctx, user_id: str):
     """Fetch the latest match details from Leetify API"""
     async with aiohttp.ClientSession() as session:
         try:
             print(f'Fetching latest match for user_id: {user_id}')
-            newUserId = getSteamId(user_id)
+            newUserId = await getSteamId(user_id, session)
             print(f'New user ID: {newUserId}')
 
             list_url = f"{LEETIFY_API_URL}/profile/matches?steam64_id={newUserId}"

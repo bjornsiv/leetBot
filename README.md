@@ -111,9 +111,9 @@ python main.py
 
 ## Commands (summary)
 
-- `?player <name|steam64_id>` — Fetch player profile and stats.
-- `?matches <name|steam64_id>` — Show recent match history (summary).
-- `?latestmatch <name|steam64_id>` — Show full latest match details (per-player).
+- `?player <name|steam64_id|steam_profile_url>` — Fetch player profile and stats.
+- `?matches <name|steam64_id|steam_profile_url>` — Show recent match history (summary).
+- `?latestmatch <name|steam64_id|steam_profile_url>` — Show full latest match details (per-player).
 - `?help` — Show available commands (use `?help <command>` for details).
 
 ## Project Structure

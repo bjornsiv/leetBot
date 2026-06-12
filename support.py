@@ -1,20 +1,69 @@
 import csv
+import os
+import re
 from datetime import datetime
 from statistics import mean
+import aiohttp
 import discord
 
 
-def getSteamId(arg):
-    newArg = arg.lower()
-    idMatch = False
-    with open('players.csv', newline='') as csvfile:
-        csvreader = csv.reader(csvfile)
-        for row in csvreader:
-            if(row[0].lower() == newArg):
-                idMatch = True
-                return row[1]
-        if not idMatch:
-            return newArg
+async def resolve_vanity_url(identifier: str, steam_api_key: str, session: aiohttp.ClientSession | None = None) -> str:
+    url = "https://api.steampowered.com/ISteamUser/ResolveVanityURL/v1/"
+    params = {
+        "key": steam_api_key,
+        "vanityurl": identifier,
+    }
+    close_session = session is None
+    if close_session:
+        session = aiohttp.ClientSession()
+
+    try:
+        async with session.get(url, params=params) as response:
+            if response.status != 200:
+                raise ValueError(f"Failed to resolve Steam vanity URL '{identifier}' (HTTP {response.status})")
+            data = await response.json()
+            response_data = data.get("response", {})
+            if response_data.get("success") != 1 or "steamid" not in response_data:
+                raise ValueError(f"Could not resolve Steam vanity URL '{identifier}'.")
+            return response_data["steamid"]
+    finally:
+        if close_session and session is not None:
+            await session.close()
+
+
+async def getSteamId(arg, session: aiohttp.ClientSession | None = None):
+    if not arg:
+        return arg
+
+    text = arg.strip()
+
+    profile_match = re.search(r"steamcommunity\.com/(profiles|id)/([^/?]+)", text, re.IGNORECASE)
+    if profile_match:
+        identifier = profile_match.group(2)
+        if identifier.isdigit():
+            return identifier
+        text = identifier
+
+    if text.isdigit() and len(text) >= 16:
+        return text
+
+    newArg = text.lower()
+    try:
+        with open('players.csv', newline='') as csvfile:
+            csvreader = csv.reader(csvfile)
+            for row in csvreader:
+                if row and row[0].lower() == newArg:
+                    return row[1]
+    except FileNotFoundError:
+        pass
+
+    if profile_match:
+        steam_api_key = os.getenv("STEAM_API_KEY")
+        if not steam_api_key:
+            raise ValueError("Steam profile URLs require STEAM_API_KEY to resolve vanity names. Set STEAM_API_KEY in your .env.")
+        return await resolve_vanity_url(text, steam_api_key, session)
+
+    return newArg
         
 
 
